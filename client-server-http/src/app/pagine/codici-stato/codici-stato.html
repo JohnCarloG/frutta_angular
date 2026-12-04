@@ -1,0 +1,56 @@
+<h1 class="mb-3">Codici di stato</h1>
+
+<div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead>
+      <tr><th>Codice</th><th>Nome</th><th>Famiglia</th><th>Significato pratico</th></tr>
+    </thead>
+    <tbody>
+      @for (c of codici; track c.codice) {
+        <tr [class]="classe(c.codice)">
+          <td class="fw-bold">{{ c.codice }}</td>
+          <td>{{ c.nome }}</td>
+          <td class="small">{{ famiglia(c.codice) }}</td>
+          <td>{{ c.significato }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<div class="alert alert-success">
+  <strong>Ricorda:</strong> 401 = “non so chi sei”; 403 = “so chi sei, e no”.
+  Un 404 su un <code>GET</code> con un id può essere normale; un 500 è sempre un guasto da sistemare.
+</div>
+
+<h2 class="h4 mt-4">Prova tu: quale codice?</h2>
+
+<ol class="list-unstyled">
+  @for (s of situazioni; track s.lettera) {
+    <li class="mb-3">
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <span class="fw-semibold">({{ s.lettera }})</span>
+        <span class="flex-grow-1">{{ s.testo }}</span>
+        <select class="form-select form-select-sm w-auto" [attr.aria-label]="'Codice per ' + s.lettera"
+                (change)="scegli(s.lettera, $any($event.target).value)">
+          <option value="">— scegli —</option>
+          @for (c of codici; track c.codice) {
+            <option [value]="c.codice">{{ c.codice }} {{ c.nome }}</option>
+          }
+        </select>
+      </div>
+      @if (verificato()) {
+        @if (risposte()[s.lettera] === s.corretto) {
+          <div class="text-success small mt-1">✔ Giusto. {{ s.spiegazione }}</div>
+        } @else {
+          <div class="text-danger small mt-1">✘ {{ s.spiegazione }}</div>
+        }
+      }
+    </li>
+  }
+</ol>
+
+<button class="btn btn-primary" (click)="verificato.set(true)">Verifica</button>
+@if (verificato()) {
+  <span class="ms-3 fw-semibold">Punteggio: {{ punteggio() }} / {{ situazioni.length }}</span>
+}

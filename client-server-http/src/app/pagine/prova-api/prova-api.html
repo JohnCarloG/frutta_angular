@@ -1,0 +1,98 @@
+<h1 class="mb-1">Prova un'API</h1>
+<p class="text-body-secondary">
+  Un piccolo <code>curl</code> nel browser: scegli metodo e URL, premi <strong>Invia</strong> e guarda
+  richiesta e risposta. Apri anche la scheda <strong>Network</strong> (F12, filtro Fetch/XHR) per confrontare.
+</p>
+
+<div class="mb-3 d-flex flex-wrap gap-2">
+  @for (e of esempi; track e.etichetta) {
+    <button class="btn btn-sm btn-outline-secondary" (click)="usaEsempio(e)">
+      <span class="fw-semibold">{{ e.metodo }}</span> {{ e.etichetta }}
+    </button>
+  }
+</div>
+
+<div class="row g-2 align-items-end mb-2">
+  <div class="col-auto">
+    <label for="metodo" class="form-label">Metodo</label>
+    <select id="metodo" class="form-select" [value]="metodo()"
+            (change)="metodo.set($any($event.target).value)">
+      @for (m of metodi; track m) {
+        <option [value]="m" [selected]="m === metodo()">{{ m }}</option>
+      }
+    </select>
+  </div>
+  <div class="col">
+    <label for="url" class="form-label">URL</label>
+    <input id="url" class="form-control font-monospace" [value]="url()"
+           (input)="url.set($any($event.target).value)">
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-primary" (click)="invia()" [disabled]="loading()">
+      @if (loading()) {
+        <span class="spinner-border spinner-border-sm" role="status"></span>
+      }
+      Invia
+    </button>
+  </div>
+</div>
+
+@if (haBody()) {
+  <label for="body" class="form-label">Body (JSON)</label>
+  <textarea id="body" rows="3" class="form-control font-monospace mb-2" [value]="body()"
+            (input)="body.set($any($event.target).value)"></textarea>
+}
+
+@if (erroreJson(); as msg) {
+  <div class="alert alert-danger">{{ msg }}</div>
+}
+
+<div class="row g-3 mt-1">
+  <div class="col-lg-5">
+    <h2 class="h6">Richiesta (come viaggia sulla rete)</h2>
+    <pre class="bg-body-tertiary border rounded p-2 small">{{ richiestaGrezza() }}</pre>
+    <h2 class="h6">Lo stesso con curl</h2>
+    <pre class="bg-body-tertiary border rounded p-2 small text-wrap">{{ comeCurl({ metodo: metodo(), url: url(), bodyInviato: haBody() ? body() : undefined }) }}</pre>
+  </div>
+
+  <div class="col-lg-7">
+    <h2 class="h6">Risposta</h2>
+    @if (selezionato(); as s) {
+      <div class="card">
+        <div class="card-header d-flex flex-wrap gap-2 align-items-center">
+          <span class="badge fs-6" [class]="classeStato(s.status)">{{ s.status }} {{ s.statusText }}</span>
+          <span class="small">Content-Type: <code>{{ s.contentType ?? '—' }}</code></span>
+          <span class="small ms-auto">{{ s.durataMs }} ms</span>
+        </div>
+        <pre class="card-body small mb-0 risposta">{{ s.bodyRicevuto | json }}</pre>
+      </div>
+    } @else {
+      <p class="text-body-secondary">Nessuna richiesta inviata.</p>
+    }
+  </div>
+</div>
+
+@if (storico().length > 0) {
+  <h2 class="h5 mt-4">Le nostre richieste (come la scheda Network)</h2>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle">
+      <thead>
+        <tr><th>Metodo</th><th>URL</th><th>Stato</th><th>Tipo</th><th class="text-end">Tempo</th></tr>
+      </thead>
+      <tbody>
+        @for (s of storico(); track $index) {
+          <tr (click)="selezionato.set(s)" [class.table-active]="s === selezionato()" class="cliccabile">
+            <td class="fw-semibold">{{ s.metodo }}</td>
+            <td class="font-monospace small text-break">{{ s.url }}</td>
+            <td><span class="badge" [class]="classeStato(s.status)">{{ s.status }}</span></td>
+            <td class="small">{{ s.contentType ?? '—' }}</td>
+            <td class="text-end small">{{ s.durataMs }} ms</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="small text-body-secondary">
+    Nota: JSONPlaceholder simula le scritture. POST risponde 201, PUT/PATCH 200, DELETE 200, ma nulla viene salvato davvero.
+  </p>
+}

@@ -1,0 +1,7 @@
+.risposta {
+  max-height: 24rem;
+  overflow: auto;
+}
+.cliccabile {
+  cursor: pointer;
+}
