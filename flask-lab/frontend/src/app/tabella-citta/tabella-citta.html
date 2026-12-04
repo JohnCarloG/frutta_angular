@@ -9,9 +9,9 @@
 <table class="table table-striped table-hover">
   <thead>
     <tr>
-      <th>Città</th>
-      <th>Regione</th>
-      <th class="text-end">Popolazione</th>
+      <th class="ordinabile" (click)="ordinaPer('citta')">Città{{ freccia('citta') }}</th>
+      <th class="ordinabile" (click)="ordinaPer('regione')">Regione{{ freccia('regione') }}</th>
+      <th class="ordinabile text-end" (click)="ordinaPer('popolazione')">Popolazione{{ freccia('popolazione') }}</th>
     </tr>
   </thead>
   <tbody>
@@ -31,3 +31,16 @@
 
 <p class="text-body-secondary">{{ cittaFiltrate().length }} città su {{ citta().length }}</p>
 
+@if (regioni().length > 0) {
+  <h2 class="h4 mt-4">Popolazione per regione</h2>
+  <table class="table table-sm w-auto">
+    <tbody>
+      @for (r of regioni(); track r.regione) {
+        <tr>
+          <td>{{ r.regione }}</td>
+          <td class="text-end">{{ r.popolazione.toLocaleString('it-IT') }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

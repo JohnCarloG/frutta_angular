@@ -31,3 +31,9 @@
   <p class="fs-5">{{ saluto() }}</p>
 }
 
+<hr>
+
+<button class="btn btn-outline-secondary" (click)="chiediOra()">Che ore sono sul server?</button>
+@if (ora(); as o) {
+  <span class="ms-3 font-monospace">{{ o }}</span>
+}

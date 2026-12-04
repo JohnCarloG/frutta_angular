@@ -1,0 +1,14 @@
+<h1 class="mb-3">Media dei voti</h1>
+
+<div class="input-group mb-3">
+  <input class="form-control" #voti placeholder="Voti separati da virgole, es. 7, 8, 6.5">
+  <button class="btn btn-primary" (click)="calcola(voti.value)">Calcola</button>
+</div>
+
+@if (errore(); as msg) {
+  <div class="alert alert-danger">{{ msg }}</div>
+}
+
+@if (risultato(); as r) {
+  <div class="alert alert-success">Media <strong>{{ r.media }}</strong> su {{ r.quanti }} voti</div>
+}

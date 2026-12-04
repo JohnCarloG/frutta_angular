@@ -37,9 +37,12 @@ describe('Profilo', () => {
     expect(c.saluto()).toBe('Ciao, Maria Rossi!');
   });
 
-  it("mostra l'errore se il server è spento ", () => {
+  it("mostra l'errore se il server è spento e chiede l'ora", () => {
     const c = TestBed.createComponent(Profilo).componentInstance;
     http.expectOne(`${API}/profilo`).error(new ProgressEvent('error'));
     expect(c.errore()).toContain('Il server non risponde');
+    c.chiediOra();
+    http.expectOne(`${API}/ora`).flush({ ora: '2026-12-04T12:00:00' });
+    expect(c.ora()).toBe('2026-12-04T12:00:00');
   });
 });

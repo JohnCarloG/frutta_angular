@@ -26,6 +26,7 @@ describe('TabellaCitta', () => {
   function crea() {
     const fixture = TestBed.createComponent(TabellaCitta);
     http.expectOne(`${API}/dati`).flush(CITTA);
+    http.expectOne(`${API}/regioni`).flush([{ regione: 'Sicilia', popolazione: 928000 }]);
     return fixture;
   }
 
@@ -41,4 +42,16 @@ describe('TabellaCitta', () => {
     expect(fixture.nativeElement.textContent).toContain('Nessuna città corrisponde al filtro');
   });
 
+  it("ordina lato server e inverte il verso al secondo clic", () => {
+    const c = crea().componentInstance;
+    c.ordinaPer('popolazione');
+    let req = http.expectOne((r) => r.url === `${API}/dati`);
+    expect(req.request.params.get('ordina')).toBe('popolazione');
+    expect(req.request.params.get('verso')).toBe('asc');
+    req.flush(CITTA);
+    c.ordinaPer('popolazione');
+    req = http.expectOne((r) => r.url === `${API}/dati`);
+    expect(req.request.params.get('verso')).toBe('desc');
+    req.flush(CITTA);
+  });
 });

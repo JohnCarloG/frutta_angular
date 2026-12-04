@@ -10,6 +10,6 @@ describe('App', () => {
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.navbar-brand')?.textContent).toContain('Flask + Angular');
-    expect(el.querySelectorAll('.nav-link').length).toBe(2);
+    expect(el.querySelectorAll('.nav-link').length).toBe(3);
   });
 });

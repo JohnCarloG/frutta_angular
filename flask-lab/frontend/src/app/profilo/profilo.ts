@@ -15,6 +15,8 @@ export class Profilo {
   readonly profilo = signal<ProfiloUtente | null>(null);
   readonly errore = signal<string | null>(null);
   readonly saluto = signal('');
+  // Prova tu livello 1: anche l'ora arriva dalla rete e cambia nel tempo, quindi è un signal
+  readonly ora = signal<string | null>(null);
 
   constructor() {
     this.carica();
@@ -37,6 +39,13 @@ export class Profilo {
     }
     this.profiloService.getSaluto(nome.trim()).subscribe({
       next: (risposta) => this.saluto.set(risposta.messaggio),
+      error: (err) => this.errore.set('Il server non risponde: ' + err.message),
+    });
+  }
+
+  chiediOra(): void {
+    this.profiloService.getOra().subscribe({
+      next: (risposta) => this.ora.set(risposta.ora),
       error: (err) => this.errore.set('Il server non risponde: ' + err.message),
     });
   }
