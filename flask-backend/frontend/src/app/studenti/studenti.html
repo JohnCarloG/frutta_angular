@@ -1,0 +1,73 @@
+<h1 class="mb-3">Studenti</h1>
+
+<div class="row g-2 align-items-end mb-3">
+  <div class="col-auto">
+    <label for="classe" class="form-label">Filtra per classe</label>
+    <input id="classe" class="form-control" #filtro placeholder="es. 5A" (keyup.enter)="filtra(filtro.value)">
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-outline-primary" (click)="filtra(filtro.value)">Filtra</button>
+    <button class="btn btn-link" (click)="filtro.value = ''; filtra('')">Tutti</button>
+  </div>
+</div>
+
+@if (errore(); as msg) {
+  <div class="alert alert-danger">{{ msg }}</div>
+}
+
+@if (loading()) {
+  <div class="spinner-border text-primary" role="status"></div>
+}
+
+<table class="table table-hover align-middle">
+  <thead>
+    <tr><th>Id</th><th>Nome</th><th>Classe</th><th class="text-end">Azioni</th></tr>
+  </thead>
+  <tbody>
+    @for (s of studenti(); track s.id) {
+      <tr>
+        <td>{{ s.id }}</td>
+        <td>{{ s.nome }}</td>
+        <td>
+          <div class="input-group input-group-sm classe">
+            <input class="form-control" #nuova [value]="s.classe" [attr.aria-label]="'Classe di ' + s.nome">
+            <button class="btn btn-outline-secondary" title="PATCH: cambia solo la classe"
+                    (click)="cambiaClasse(s, nuova.value)">Cambia</button>
+          </div>
+        </td>
+        <td class="text-end">
+          <button class="btn btn-sm btn-outline-primary me-1" (click)="modifica(s)">Modifica</button>
+          <button class="btn btn-sm btn-outline-danger" (click)="elimina(s)">Elimina</button>
+        </td>
+      </tr>
+    } @empty {
+      <tr><td colspan="4" class="text-center text-body-secondary">Nessuno studente</td></tr>
+    }
+  </tbody>
+</table>
+
+<div class="card">
+  <div class="card-body">
+    <h2 class="h5">
+      @if (inModifica(); as s) {
+        Modifica studente {{ s.id }} <small class="text-body-secondary">(PUT)</small>
+      } @else {
+        Nuovo studente <small class="text-body-secondary">(POST)</small>
+      }
+    </h2>
+    <div class="row g-2">
+      <div class="col-md">
+        <input class="form-control" placeholder="Nome" [value]="nome()" (input)="nome.set($any($event.target).value)">
+      </div>
+      <div class="col-md-3">
+        <input class="form-control" placeholder="Classe" [value]="classeForm()" (input)="classeForm.set($any($event.target).value)">
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-primary" (click)="salva()">Salva</button>
+        @if (inModifica()) {
+          <button class="btn btn-link" (click)="annulla()">Annulla</button>
+        }
+      </div>
+    </div>
+  </div>
+</div>
