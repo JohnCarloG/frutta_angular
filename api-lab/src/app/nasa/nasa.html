@@ -1,0 +1,77 @@
+<h1 class="mb-3">Foto astronomica del giorno</h1>
+
+<div class="row g-2 align-items-end mb-3">
+  <div class="col-auto">
+    <label for="data" class="form-label">Scegli una data</label>
+    <input id="data" type="date" class="form-control" #data [value]="oggi" [max]="oggi">
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-primary" (click)="carica(data.value)" [disabled]="loading()">Mostra</button>
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-outline-primary" (click)="caricaSettimana(data.value)" [disabled]="loadingSettimana()">
+      Mostra la settimana
+    </button>
+  </div>
+</div>
+
+@if (loading()) {
+  <div class="spinner-border text-primary" role="status"></div>
+}
+
+@if (errore(); as msg) {
+  <div class="alert alert-warning">{{ msg }}</div>
+}
+
+@if (apod(); as foto) {
+  <div class="card">
+    @if (foto.media_type === 'image') {
+      <img [src]="foto.url" class="card-img-top" [alt]="foto.title">
+    } @else {
+      <div class="card-body">
+        <a [href]="foto.url" target="_blank" rel="noopener">Oggi il contenuto non è un'immagine: aprilo in una nuova scheda</a>
+      </div>
+    }
+    <div class="card-body">
+      <h2 class="card-title h5">
+        {{ foto.title }}
+        <span class="badge text-bg-secondary">{{ foto.date }}</span>
+      </h2>
+      <p class="card-text">{{ foto.explanation }}</p>
+    </div>
+  </div>
+}
+
+<h2 class="h4 mt-5 mb-3">Una settimana di foto</h2>
+
+@if (loadingSettimana()) {
+  <div class="spinner-border text-primary" role="status"></div>
+}
+
+@if (erroreSettimana(); as msg) {
+  <div class="alert alert-warning">{{ msg }}</div>
+}
+
+@if (settimana().length === 0 && !loadingSettimana() && !erroreSettimana()) {
+  <p class="text-body-secondary">Scegli una data e premi <strong>Mostra la settimana</strong>.</p>
+}
+
+<div class="row row-cols-1 row-cols-md-3 g-3">
+  @for (foto of settimana(); track foto.date) {
+    <div class="col">
+      <div class="card h-100">
+        @if (foto.media_type === 'image') {
+          <img [src]="foto.url" class="card-img-top" [alt]="foto.title">
+        } @else {
+          <div class="card-body">
+            <a [href]="foto.url" target="_blank" rel="noopener">Contenuto non immagine: aprilo</a>
+          </div>
+        }
+        <div class="card-body">
+          <h3 class="card-title h6">{{ foto.title }}</h3>
+          <span class="badge text-bg-secondary">{{ foto.date }}</span>
+        </div>
+      </div>
+    </div>
+  }
+</div>

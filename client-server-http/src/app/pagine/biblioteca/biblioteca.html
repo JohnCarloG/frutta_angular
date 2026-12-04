@@ -1,0 +1,32 @@
+<h1 class="mb-1">API REST della biblioteca</h1>
+<p class="text-body-secondary">
+  Risorse: <code>libri</code> e <code>prenotazioni</code>. Sostantivi al plurale, l’azione è data dal metodo.
+</p>
+
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead>
+      <tr><th>Operazione</th><th>Metodo + endpoint</th><th>Risposta</th><th>Idempotente?</th></tr>
+    </thead>
+    <tbody>
+      @for (e of endpoint; track e.operazione) {
+        <tr>
+          <td>{{ e.operazione }}</td>
+          <td class="font-monospace"><span class="badge text-bg-dark me-1">{{ e.metodo }}</span>{{ e.percorso }}</td>
+          <td class="small">{{ e.risposta }}</td>
+          <td>{{ idempotente(e.metodo) ? 'sì' : 'no' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<h2 class="h4 mt-4">Non REST → REST</h2>
+<ul class="list-group">
+  @for (s of sbagliati; track s.male) {
+    <li class="list-group-item">
+      <div class="font-monospace"><s class="text-danger">{{ s.male }}</s> → <span class="text-success">{{ s.bene }}</span></div>
+      <div class="small text-body-secondary">{{ s.perche }}</div>
+    </li>
+  }
+</ul>
